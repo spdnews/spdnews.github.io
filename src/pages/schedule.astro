@@ -1,24 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
 import schedule from '../data/schedule.json';
-const today = new Date().toISOString().slice(0, 10);
-const list = [...schedule.events].sort((a, b) => a.start.localeCompare(b.start));
+type Ev = { name: string; start: string; end: string; place: string; level: string; type?: string; dateText?: string };
+const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const list = ([...schedule.events] as Ev[]).sort((a, b) => a.start.localeCompare(b.start));
+const period = (e: Ev) => e.dateText ?? (e.start === e.end ? e.start.replaceAll('-', '.') : `${e.start.replaceAll('-', '.')} ~ ${e.end.slice(5).replace('-', '.')}`);
 ---
-<Base title="육상 대회일정" description="국내외 주요 육상 대회 일정과 장소를 한눈에 확인하세요." noindex={!!schedule.note}>
+<Base title="육상 대회일정" description="육상대회, 마라톤, 전국체전·도민체전 등 육상이 포함된 국내외 주요 대회 일정을 한눈에 확인하세요." noindex={!!schedule.note}>
   <div class="wrap">
     <h1 class="page-title">대회일정</h1>
-    <p class="page-sub">국내외 주요 육상 대회 일정</p>
+    <p class="page-sub">육상·마라톤·종합대회(육상 포함) 주요 일정 · 업데이트 {schedule.updated}</p>
     {schedule.note && <div class="notice">{schedule.note}</div>}
     <div class="table-scroll">
       <table class="table">
-        <thead><tr><th>기간</th><th>대회명</th><th>장소</th><th>구분</th><th>상태</th></tr></thead>
+        <thead><tr><th>기간</th><th>대회명</th><th>구분</th><th>장소</th><th>상태</th></tr></thead>
         <tbody>
           {list.map((e) => {
-            const status = e.end < today ? '종료' : e.start <= today ? '진행중' : '예정';
+            const status = e.dateText ? '날짜 미정' : e.end < today ? '종료' : e.start <= today ? '진행중' : '예정';
             return (
               <tr style={status === '종료' ? 'opacity:.5' : ''}>
-                <td class="meta">{e.start}{e.end !== e.start && ` ~ ${e.end}`}</td>
-                <td><b>{e.name}</b></td><td>{e.place}</td><td>{e.level}</td>
+                <td class="meta">{period(e)}</td>
+                <td><b>{e.name}</b></td>
+                <td>{e.type ?? '육상'}{e.level === '국제' && ' · 국제'}</td>
+                <td>{e.place}</td>
                 <td>{status === '진행중' ? <span class="badge"><span>진행중</span></span> : status}</td>
               </tr>
             );
@@ -26,5 +30,6 @@ const list = [...schedule.events].sort((a, b) => a.start.localeCompare(b.start))
         </tbody>
       </table>
     </div>
+    <p class="meta" style="margin-top:14px">{schedule.source}</p>
   </div>
 </Base>

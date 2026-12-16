@@ -19,17 +19,17 @@ const longVideos = videos.filter((v) => !v.isShort);
 const shorts = videos.filter((v) => v.isShort).slice(0, 6);
 const [mainVideo, ...moreVideos] = longVideos.length ? longVideos : videos;
 
-// 종목·성별별 1~3위
-const groups = new Map<string, typeof recordsData.records>();
-for (const r of recordsData.records) {
-  const k = `${r.gender} ${r.event}`;
-  if (!groups.has(k)) groups.set(k, []);
-  groups.get(k)!.push(r);
-}
-const groupList = [...groups.entries()].slice(0, 6).map(([k, rs]) => [k, rs.sort((a, b) => a.rank - b.rank).slice(0, 3)] as const);
+// 종목·성별별 1~3위 (메인 노출 종목)
+const HOME_EVENTS = ['100m', '200m', '400m', '마라톤'];
+const groupList = HOME_EVENTS.flatMap((ev) => ['남자', '여자'].map((g) => [
+  `${g} ${ev}`,
+  recordsData.records.filter((r) => r.event === ev && r.gender === g).sort((a, b) => a.rank - b.rank).slice(0, 3),
+] as const)).filter(([, rs]) => rs.length > 0);
+const krRecords = recordsData.koreanRecords ?? [];
 
-const today = new Date().toISOString().slice(0, 10);
-const upcoming = schedule.events.filter((e) => e.end >= today).slice(0, 4);
+const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const upcoming = ([...schedule.events] as { name: string; start: string; end: string; place: string; dateText?: string }[])
+  .filter((e) => e.end >= today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 5);
 const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).getTime()) / 86400000);
 ---
 <Base>
@@ -106,7 +106,7 @@ const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).g
 
     <section class="sec two">
       <div>
-        <div class="sec-head"><h2>시즌 랭킹</h2><a class="more" href={u('records')}>전체 기록 →</a></div>
+        <div class="sec-head"><h2>{recordsData.season} 시즌 랭킹</h2><a class="more" href={u('records')}>전체 종목 →</a></div>
         <div class="rank-grid">
           {groupList.map(([k, rs]) => (
             <div class="rank-box">
@@ -121,16 +121,29 @@ const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).g
             </div>
           ))}
         </div>
+
+        <div class="sec-head kr-head"><h2>한국 기록</h2><a class="more" href={u('records#korean-records')}>자세히 →</a></div>
+        <div class="table-scroll">
+          <table class="table kr">
+            <thead><tr><th>종목</th><th>기록</th><th>선수</th><th>소속</th><th>수립</th></tr></thead>
+            <tbody>
+              {krRecords.map((r) => (
+                <tr><td>{r.gender} {r.event}</td><td class="mark">{r.mark}</td><td><b>{r.athlete}</b></td><td class="meta">{r.team}</td><td class="meta">{r.date.replaceAll('-', '.')}{r.place && ` · ${r.place}`}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="meta src">출처: 대한육상연맹 공식 기록</p>
       </div>
       <div>
         <div class="sec-head"><h2>다가오는 대회</h2><a class="more" href={u('schedule')}>일정 →</a></div>
         <ul class="sched">
           {upcoming.map((e) => (
             <li>
-              <span class="dday">D-{dday(e.start)}</span>
+              <span class="dday">{e.dateText ? '미정' : `D-${dday(e.start)}`}</span>
               <div>
                 <b>{e.name}</b>
-                <small>{e.start.replaceAll('-', '.')}{e.end !== e.start && ` ~ ${e.end.slice(5).replace('-', '.')}`} · {e.place}</small>
+                <small>{e.dateText ?? `${e.start.replaceAll('-', '.')}${e.end !== e.start ? ` ~ ${e.end.slice(5).replace('-', '.')}` : ''}`} · {e.place}</small>
               </div>
             </li>
           ))}
@@ -188,6 +201,10 @@ const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).g
   .who { flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
   .who small { color: var(--muted); font-size: 12px; }
   .rank-row .mark { font-size: 22px; }
+  .kr-head { margin-top: 36px; }
+  .table.kr td { padding: 9px 10px; }
+  .table.kr .mark { font-size: 22px; }
+  .src { margin-top: 8px; }
   .sched { list-style: none; padding: 0; margin: 0; }
   .sched li { display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .dday { font-family: var(--num); font-size: 26px; color: var(--accent-2); min-width: 72px; }

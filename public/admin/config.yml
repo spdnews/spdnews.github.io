@@ -54,13 +54,15 @@ collections:
     label: 기록·일정·매체정보
     files:
       - name: records
-        label: 기록 데이터 (시즌 랭킹)
+        label: 기록 데이터 (시즌 랭킹·한국 기록)
         file: src/data/records.json
         fields:
           - { name: note, label: 상단 안내문 (비우면 안 보임), widget: string, required: false }
+          - { name: season, label: 시즌(연도), widget: number, value_type: int }
           - { name: updated, label: 최종 업데이트 날짜, widget: string, hint: '예: 2026-12-17' }
+          - { name: source, label: 출처·기준 설명, widget: text }
           - name: records
-            label: 기록 목록
+            label: 시즌 랭킹
             widget: list
             summary: '{{gender}} {{event}} {{rank}}위 {{athlete}} {{mark}}'
             fields:
@@ -69,26 +71,43 @@ collections:
               - { name: rank, label: 순위, widget: number, value_type: int }
               - { name: athlete, label: 선수, widget: string }
               - { name: team, label: 소속, widget: string }
-              - { name: mark, label: 기록, widget: string, hint: '예: 10.21 / 2:07:45 / 8.05' }
+              - { name: mark, label: 기록, widget: string }
               - { name: wind, label: 풍속, widget: string, required: false }
               - { name: competition, label: 대회, widget: string }
-              - { name: date, label: 날짜, widget: string, hint: '예: 2026-06-10' }
-              - { name: tag, label: 표시 (한국기록·시즌최고 등), widget: string, required: false }
+              - { name: date, label: 날짜, widget: string }
+              - { name: tag, label: 신기록 표시, widget: string, required: false }
+          - name: koreanRecords
+            label: 한국 기록
+            widget: list
+            summary: '{{gender}} {{event}} {{mark}} {{athlete}}'
+            fields:
+              - { name: event, label: 종목, widget: string }
+              - { name: gender, label: 성별, widget: select, options: [남자, 여자] }
+              - { name: mark, label: 기록, widget: string }
+              - { name: wind, label: 풍속, widget: string, required: false }
+              - { name: athlete, label: 선수, widget: string }
+              - { name: team, label: 소속(당시), widget: string }
+              - { name: place, label: 장소, widget: string, required: false }
+              - { name: date, label: 날짜, widget: string }
       - name: schedule
         label: 대회 일정
         file: src/data/schedule.json
         fields:
           - { name: note, label: 상단 안내문 (비우면 안 보임), widget: string, required: false }
+          - { name: updated, label: 최종 업데이트 날짜, widget: string }
+          - { name: source, label: 출처·기준 설명, widget: text }
           - name: events
             label: 대회 목록
             widget: list
             summary: '{{start}} {{name}}'
             fields:
               - { name: name, label: 대회명, widget: string }
-              - { name: start, label: 시작일, widget: string, hint: '예: 2027-05-20' }
+              - { name: start, label: 시작일, widget: string, hint: '예: 2027-05-20 (날짜 미정이면 해당 월 1일)' }
               - { name: end, label: 종료일, widget: string, hint: '하루짜리 대회면 시작일과 같게' }
+              - { name: dateText, label: 날짜 미정 표시 문구, widget: string, required: false, hint: '예: 2027년 5월 중 (날짜 미정). 날짜가 확정되면 비우세요' }
               - { name: place, label: 장소, widget: string }
               - { name: level, label: 구분, widget: select, options: [국내, 국제] }
+              - { name: type, label: 대회 종류, widget: select, options: [육상, 마라톤, 종합대회(육상 포함)] }
       - name: site
         label: 매체 정보 (하단 표기)
         file: src/data/site.json
