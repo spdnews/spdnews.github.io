@@ -17,7 +17,7 @@
 ## 1단계. GitHub 가입 (5분)
 
 1. https://github.com 에서 **Sign up** → 이메일, 비밀번호, 아이디 입력
-   - 아이디가 사이트 주소가 됩니다. 예: 아이디 `withmccartny` → `https://withmccartny.github.io`
+   - 아이디가 사이트 주소가 됩니다. 예: 아이디 `spdnews` → `https://spdnews.github.io`
 2. 이메일 인증을 마칩니다.
 
 ## 2단계. 관리자 설정 파일 수정
@@ -25,7 +25,7 @@
 `public/admin/config.yml` 파일을 텍스트 편집기로 열어 5번째 줄을 고칩니다.
 
 ```yaml
-repo: withmccartny/withmccartny.github.io   # ✅ 설정 완료
+repo: spdnews/spdnews.github.io   # ✅ 설정 완료
 ```
 
 ## 3단계. 파일 올리기 (GitHub Desktop)
@@ -34,7 +34,7 @@ repo: withmccartny/withmccartny.github.io   # ✅ 설정 완료
 2. 메뉴 **File → Add Local Repository** → 이 `spd-site` 폴더 선택
    - "not a Git repository" 안내가 나오면 **create a repository** 를 누르고 그대로 **Create Repository**
 3. 왼쪽 아래 Summary에 `첫 업로드` 입력 → **Commit to main**
-4. 위쪽 **Publish repository** → Name을 **`아이디.github.io`** 로 바꾸고 (예: `withmccartny.github.io`), **Keep this code private 체크 해제** → Publish
+4. 위쪽 **Publish repository** → Name을 **`아이디.github.io`** 로 바꾸고 (예: `spdnews.github.io`), **Keep this code private 체크 해제** → Publish
    - 저장소 이름을 `아이디.github.io` 로 해야 사이트 주소가 `https://아이디.github.io` 가 됩니다.
 
 ## 4단계. 사이트 공개 켜기
@@ -47,7 +47,8 @@ repo: withmccartny/withmccartny.github.io   # ✅ 설정 완료
 ## 5단계. 기사 관리 화면 사용
 
 1. GitHub → 오른쪽 위 프로필 → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
-   - Repository access: **Only select repositories** → 내 사이트 저장소 선택
+   - **Resource owner** 를 **spdnews** (조직)로 선택
+   - Repository access: **Only select repositories** → `spdnews.github.io` 선택
    - Permissions → Repository permissions → **Contents: Read and write**
    - 만들어진 토큰(github_pat_…)을 복사해 안전한 곳에 보관 (비밀번호처럼 취급)
 2. `https://아이디.github.io/admin` 접속 → **Sign In with Token** → 토큰 붙여넣기

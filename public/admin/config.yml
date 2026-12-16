@@ -2,7 +2,7 @@
 # 아래 repo 값을 본인 GitHub 저장소로 바꿔주세요. (예: spd4685/spd4685.github.io)
 backend:
   name: github
-  repo: withmccartny/withmccartny.github.io
+  repo: spdnews/spdnews.github.io
   branch: main
   commit_messages:
     create: '기사 작성: {{slug}}'
