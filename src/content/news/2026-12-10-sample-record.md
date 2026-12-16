@@ -3,6 +3,7 @@ title: "[예시] 2026 시즌 결산 ① 트랙 종목 기록 돌아보기"
 date: 2026-12-10
 category: 기록
 summary: "올해 트랙 종목에서 나온 주요 기록과 시즌 랭킹 상위 선수들을 정리했습니다."
+draft: true
 author: 스피디 SPD
 ---
 

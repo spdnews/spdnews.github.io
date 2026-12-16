@@ -3,6 +3,7 @@ title: "[예시] 육상 기록, 숫자 너머의 이야기"
 date: 2026-12-05
 category: 칼럼
 summary: "0.01초를 줄이기 위한 선수들의 노력, 기록지에는 담기지 않는 이야기들."
+draft: true
 author: 스피디 SPD
 ---
 

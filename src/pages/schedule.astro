@@ -4,7 +4,7 @@ import schedule from '../data/schedule.json';
 const today = new Date().toISOString().slice(0, 10);
 const list = [...schedule.events].sort((a, b) => a.start.localeCompare(b.start));
 ---
-<Base title="대회일정">
+<Base title="육상 대회일정" description="국내외 주요 육상 대회 일정과 장소를 한눈에 확인하세요." noindex={!!schedule.note}>
   <div class="wrap">
     <h1 class="page-title">대회일정</h1>
     <p class="page-sub">국내외 주요 육상 대회 일정</p>

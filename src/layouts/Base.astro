@@ -4,10 +4,48 @@ import site from '../data/site.json';
 import { getCollection } from 'astro:content';
 import { u } from '../lib/util';
 
-interface Props { title?: string; description?: string; image?: string }
-const { title, description = site.description, image } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  article?: { published: Date; modified?: Date; section?: string; tags?: string[]; author?: string };
+  jsonLd?: object[];
+  noindex?: boolean;
+}
+const { title, description = site.description, image, type = 'website', article, jsonLd = [], noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} - ${site.tagline}`;
 const path = Astro.url.pathname;
+
+// ---- SEO: 절대 주소 ----
+const siteRoot = new URL(import.meta.env.BASE_URL, Astro.site).href;          // https://spdnews.github.io/
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const abs = (src: string) => new URL(src, siteRoot).href;
+const ogImage = image ? abs(image) : abs('og-default.png');
+const logoUrl = abs('logo.png');
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsMediaOrganization',
+  '@id': siteRoot + '#org',
+  name: site.name,
+  alternateName: [site.nameEn, 'SPD', '스피디'],
+  url: siteRoot,
+  logo: { '@type': 'ImageObject', url: logoUrl, width: 256, height: 256 },
+  sameAs: [site.youtubeUrl],
+  description: site.description,
+};
+const webLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': siteRoot + '#website',
+  name: site.name,
+  alternateName: site.nameEn,
+  url: siteRoot,
+  inLanguage: 'ko-KR',
+  publisher: { '@id': siteRoot + '#org' },
+};
+const ldBlocks = [orgLd, webLd, ...jsonLd];
 
 const latest = (await getCollection('news', (e) => !e.data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -29,16 +67,43 @@ const isOn = (h: string) => path.replace(/\/$/, '').endsWith('/' + h) || path.in
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'} />
+  {site.naverVerification && <meta name="naver-site-verification" content={site.naverVerification} />}
+  {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
+
+  <!-- 오픈그래프 (네이버·카카오톡·페이스북 공유 미리보기) -->
+  <meta property="og:type" content={type} />
   <meta property="og:site_name" content={site.name} />
-  <meta property="og:title" content={fullTitle} />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:title" content={title ?? fullTitle} />
   <meta property="og:description" content={description} />
-  {image && <meta property="og:image" content={image} />}
+  <meta property="og:image" content={ogImage} />
+  {!image && <meta property="og:image:width" content="1200" />}
+  {!image && <meta property="og:image:height" content="630" />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title ?? fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+  {article && <meta property="article:modified_time" content={(article.modified ?? article.published).toISOString()} />}
+  {article?.section && <meta property="article:section" content={article.section} />}
+  {article?.tags?.map((t) => <meta property="article:tag" content={t} />)}
+  {article?.author && <meta name="author" content={article.author} />}
+
   <link rel="alternate" type="application/rss+xml" title={site.name} href={u('rss.xml')} />
+  <link rel="sitemap" href={u('sitemap-index.xml')} />
   <link rel="icon" href={u('favicon.png')} type="image/png" />
+  <link rel="apple-touch-icon" href={u('logo.png')} />
   <meta name="theme-color" content="#0b0c0f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://i.ytimg.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- 구조화 데이터 (구글·네이버 검색 결과 강화) -->
+  {ldBlocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
 </head>
 <body>
   <header class="hd">

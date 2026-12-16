@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import { getCollection, render } from 'astro:content';
-import { u, fmtDate, coverOf } from '../../lib/util';
+import { u, fmtDate, coverOf, ytThumb } from '../../lib/util';
 import site from '../../data/site.json';
 
 export async function getStaticPaths() {
@@ -14,26 +14,91 @@ const { Content } = await render(entry);
 const d = entry.data;
 const cover = coverOf(d);
 const related = (await getCollection('news', (e) => !e.data.draft && e.id !== entry.id))
-  .sort((a, b) => (b.data.category === d.category ? 1 : 0) - (a.data.category === d.category ? 1 : 0) || b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+  .map((e) => ({ e, score: (e.data.category === d.category ? 1 : 0) + e.data.tags.filter((t) => d.tags.includes(t)).length * 2 }))
+  .sort((a, b) => b.score - a.score || b.e.data.date.valueOf() - a.e.data.date.valueOf())
+  .slice(0, 3).map((x) => x.e);
+
+// ---- 구조화 데이터 ----
+const siteRoot = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const url = new URL(`news/${entry.id}/`, siteRoot).href;
+const absImg = cover ? new URL(cover, siteRoot).href : new URL('og-default.png', siteRoot).href;
+const images = d.youtube ? [ytThumb(d.youtube, 'maxres'), ytThumb(d.youtube, 'hq')] : [absImg];
+const articleLd: any = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  headline: d.title.slice(0, 110),
+  description: d.summary,
+  image: images,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  inLanguage: 'ko-KR',
+  articleSection: d.category,
+  keywords: d.tags.join(', '),
+  author: [{ '@type': 'Organization', name: d.author, url: siteRoot }],
+  publisher: { '@id': siteRoot + '#org' },
+  isAccessibleForFree: true,
+};
+const ld: object[] = [articleLd, {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: siteRoot },
+    { '@type': 'ListItem', position: 2, name: '뉴스', item: new URL('news/', siteRoot).href },
+    { '@type': 'ListItem', position: 3, name: d.category, item: new URL('news/', siteRoot).href + '#' + encodeURIComponent(d.category) },
+    { '@type': 'ListItem', position: 4, name: d.title, item: url },
+  ],
+}];
+if (d.youtube) {
+  const video = {
+    '@type': 'VideoObject',
+    name: d.title,
+    description: d.summary,
+    thumbnailUrl: images,
+    uploadDate: (d.videoDate ?? d.date).toISOString(),
+    embedUrl: `https://www.youtube.com/embed/${d.youtube}`,
+    contentUrl: `https://www.youtube.com/watch?v=${d.youtube}`,
+    publisher: { '@id': siteRoot + '#org' },
+  };
+  articleLd.video = video;
+}
 ---
-<Base title={d.title} description={d.summary} image={cover}>
+<Base title={d.title} description={d.summary} image={d.youtube ? ytThumb(d.youtube, 'maxres') : cover || undefined}
+  type="article" article={{ published: d.date, modified: d.updated, section: d.category, tags: d.tags, author: d.author }} jsonLd={ld}>
   <article class="wrap art">
+    <nav class="crumb" aria-label="현재 위치">
+      <a href={u('')}>홈</a> › <a href={u('news')}>뉴스</a> › <a href={u(`news#${d.category}`)}>{d.category}</a>
+    </nav>
     <header>
       <a href={u(`news#${d.category}`)} class="badge"><span>{d.category}</span></a>
       <h1>{d.title}</h1>
       <p class="sum">{d.summary}</p>
-      <div class="meta">{d.author} · 입력 {fmtDate(d.date)}</div>
+      <div class="meta">
+        {d.author} · 입력 <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        {d.updated && <> · 수정 <time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></>}
+      </div>
     </header>
 
     {d.youtube ? (
       <div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${d.youtube}?rel=0`} title={d.title}
         allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
-    ) : d.thumbnail && <img class="cover" src={cover} alt="" />}
+    ) : d.thumbnail && <figure class="fig"><img class="cover" src={cover} alt={d.title} />{d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}</figure>}
 
     <div class="body"><Content /></div>
 
-    <div class="sign">{d.author} · {site.name} 제보 {site.email}</div>
+    {d.sources.length > 0 && (
+      <aside class="sources">
+        <h2>참고 자료</h2>
+        <ul>{d.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener nofollow">{s.title}</a></li>)}</ul>
+      </aside>
+    )}
+
+    {d.tags.length > 0 && (
+      <ul class="tags">{d.tags.map((t) => <li>#{t}</li>)}</ul>
+    )}
+
+    {d.aiAssisted && <p class="ai-note">이 기사는 AI의 도움을 받아 {site.name} 유튜브 영상과 공식 기록을 바탕으로 작성됐습니다. 오류 제보: {site.email}</p>}
+    <div class="sign">ⓒ {site.name} · 무단 전재 및 재배포 금지</div>
   </article>
 
   {related.length > 0 && (
@@ -44,13 +109,17 @@ const related = (await getCollection('news', (e) => !e.data.draft && e.id !== en
   )}
 </Base>
 <style>
-  .art { max-width: 820px; padding-top: 44px; }
+  .art { max-width: 820px; padding-top: 28px; }
+  .crumb { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .crumb a:hover { color: var(--accent); }
   .art h1 { font-family: var(--head); font-weight: 900; font-size: 38px; line-height: 1.3; margin: 14px 0 12px; letter-spacing: -1.5px; }
   .sum { font-size: 18px; color: #c9cdd4; border-left: 4px solid var(--accent); padding-left: 14px; margin: 0 0 14px; }
   .art header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
   .video { position: relative; aspect-ratio: 16/9; margin-bottom: 28px; border-radius: var(--radius); overflow: hidden; }
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .cover { border-radius: var(--radius); margin-bottom: 28px; width: 100%; }
+  .fig { margin: 0 0 28px; }
+  .cover { border-radius: var(--radius); width: 100%; }
+  .fig figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .body { font-size: 18px; line-height: 1.9; color: #e6e9f5; }
   .body :global(h2) { font-size: 24px; margin: 36px 0 12px; }
   .body :global(img) { border-radius: 8px; margin: 20px 0; }
@@ -58,6 +127,13 @@ const related = (await getCollection('news', (e) => !e.data.draft && e.id !== en
   .body :global(a) { color: var(--accent); text-decoration: underline; }
   .body :global(table) { border-collapse: collapse; width: 100%; font-size: 16px; }
   .body :global(th), .body :global(td) { border: 1px solid var(--line); padding: 8px 10px; }
-  .sign { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .sources { margin-top: 36px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 20px; }
+  .sources h2 { font-size: 15px; margin: 0 0 6px; color: var(--muted); }
+  .sources ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .sources a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .tags { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags li { background: var(--bg-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--muted); }
+  .ai-note { margin-top: 24px; font-size: 13px; color: var(--muted); }
+  .sign { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
   @media (max-width: 560px) { .art h1 { font-size: 28px; } .body { font-size: 17px; } }
 </style>

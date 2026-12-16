@@ -33,9 +33,21 @@ collections:
       - { name: summary, label: 요약 (목록·검색에 표시), widget: text }
       - { name: author, label: 작성자, widget: string, default: 스피디 SPD }
       - { name: thumbnail, label: 대표 사진, widget: image, required: false, hint: '사진이 없고 유튜브 영상 ID가 있으면 영상 썸네일이 자동으로 쓰입니다.' }
+      - { name: imageCredit, label: 사진 출처 표기, widget: string, required: false, hint: '예: 사진=스피디 SPD / 또는 사진=작가명, CC BY 4.0, 위키미디어 공용' }
       - { name: youtube, label: 유튜브 영상 ID, widget: string, required: false, hint: '영상 주소 youtube.com/watch?v= 뒤의 11자리 (예: QkFOxVlXyeA). 넣으면 기사 위에 영상이 나옵니다.' }
       - { name: featured, label: 메인 톱기사로 걸기, widget: boolean, default: false }
       - { name: draft, label: 임시저장 (사이트에 안 보임), widget: boolean, default: false }
+      - { name: tags, label: 검색 키워드, widget: list, required: false, hint: '대회명, 종목, 선수명 등 (쉼표로 구분)' }
+      - name: sources
+        label: 참고 자료
+        widget: list
+        required: false
+        fields:
+          - { name: title, label: 자료명, widget: string }
+          - { name: url, label: 주소, widget: string }
+      - { name: videoDate, label: 영상 업로드 날짜, widget: datetime, required: false }
+      - { name: updated, label: 수정 날짜, widget: datetime, required: false }
+      - { name: aiAssisted, label: AI 작성 표기, widget: boolean, default: false }
       - { name: body, label: 본문, widget: markdown }
 
   - name: data
@@ -95,3 +107,5 @@ collections:
           - { name: registrationNo, label: 인터넷신문 등록번호, widget: string }
           - { name: registrationDate, label: 등록일, widget: string }
           - { name: address, label: 주소, widget: string }
+          - { name: naverVerification, label: 네이버 사이트 인증 코드, widget: string, required: false }
+          - { name: googleVerification, label: 구글 사이트 인증 코드, widget: string, required: false }

@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content';
 import { u, fmtDate, coverOf, videos } from '../lib/util';
 import recordsData from '../data/records.json';
 import schedule from '../data/schedule.json';
+import site from '../data/site.json';
 
 const news = (await getCollection('news', (e) => !e.data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -32,6 +33,7 @@ const upcoming = schedule.events.filter((e) => e.end >= today).slice(0, 4);
 const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).getTime()) / 86400000);
 ---
 <Base>
+  <h1 class="sr-only">{site.name} - 육상 뉴스·영상·기록</h1>
   {hero && (
     <section class="hero">
       <div class="wrap hero-in">
@@ -41,7 +43,7 @@ const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).g
           </div>
           <div class="hero-txt">
             <span class="badge"><span>{hero.data.category}</span></span>
-            <h1>{hero.data.title}</h1>
+            <h2 class="hero-title">{hero.data.title}</h2>
             <p>{hero.data.summary}</p>
             <span class="meta">{fmtDate(hero.data.date)} · {hero.data.author}</span>
           </div>
@@ -149,7 +151,7 @@ const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).g
   .hero-img.noimg::before { content: 'SPD'; position: absolute; right: 30px; top: 10px; font-family: var(--num);
     font-size: 220px; font-style: italic; color: #ffffff10; }
   .hero-txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px; }
-  .hero-txt h1 { font-family: var(--head); font-weight: 900; font-size: 40px; line-height: 1.25; margin: 12px 0 10px; letter-spacing: -1.5px; }
+  .hero-txt .hero-title { font-family: var(--head); font-weight: 900; font-size: 40px; line-height: 1.25; margin: 12px 0 10px; letter-spacing: -1.5px; }
   .hero-txt p { color: #d6d9df; margin: 0 0 10px; max-width: 680px; }
   .hero-side { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .hero-side li { border-bottom: 1px solid var(--line); flex: 1; }
@@ -195,7 +197,7 @@ const dday = (d: string) => Math.ceil((new Date(d).getTime() - new Date(today).g
   @media (max-width: 960px) {
     .hero-in, .vid-layout, .two { grid-template-columns: 1fr; }
     .hero-main { min-height: 360px; }
-    .hero-txt h1 { font-size: 28px; }
+    .hero-txt .hero-title { font-size: 28px; }
     .shorts { grid-template-columns: repeat(3, 1fr); }
   }
   @media (max-width: 560px) {
