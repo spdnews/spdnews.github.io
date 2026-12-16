@@ -1,0 +1,37 @@
+---
+// 썸네일을 누르면 그 자리에서 유튜브 영상이 재생됩니다 (페이지가 가벼워지도록 클릭 전에는 영상을 불러오지 않음).
+import { ytThumb, fmtDate, type Video } from '../lib/util';
+interface Props { video: Video; big?: boolean }
+const { video, big = false } = Astro.props;
+---
+<div class={`vcard ${big ? 'big' : ''}`}>
+  <button class="thumb yt-lite" data-id={video.id} aria-label={`${video.title} 재생`}>
+    <img src={ytThumb(video.id, big ? 'maxres' : 'hq')} alt="" loading="lazy"
+      onerror={`this.onerror=null;this.src='${ytThumb(video.id, 'hq')}'`} />
+    <span class="play"></span>
+  </button>
+  <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener">
+    <h3>{video.title}</h3>
+  </a>
+  <div class="meta">{fmtDate(video.published)}{video.views > 0 && ` · 조회수 ${video.views.toLocaleString('ko-KR')}회`}</div>
+</div>
+
+<style>
+  .vcard h3 { font-size: 16px; line-height: 1.45; margin: 10px 0 4px; font-weight: 700;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vcard.big h3 { font-size: 22px; }
+  .vcard a:hover h3 { color: var(--accent); }
+  .yt-lite { border: 0; padding: 0; width: 100%; cursor: pointer; }
+  .vcard.big .play { width: 72px; height: 72px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .vcard.big .play::after { border-left-width: 22px; border-top-width: 14px; border-bottom-width: 14px; }
+  :global(.yt-lite iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.yt-lite').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      btn.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube"></iframe>`;
+    }, { once: true });
+  });
+</script>

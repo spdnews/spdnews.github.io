@@ -1,0 +1,11 @@
+---
+import site from '../data/site.json';
+---
+<div class="novid">
+  <p>영상 목록은 사이트가 배포될 때 유튜브 채널에서 자동으로 불러옵니다.</p>
+  <a class="yt" href={site.youtubeUrl} target="_blank" rel="noopener">▶ {site.name} 유튜브 채널 바로가기</a>
+</div>
+<style>
+  .novid { border: 1px dashed var(--line); border-radius: var(--radius); padding: 40px; text-align: center; color: var(--muted); }
+  .yt { display: inline-block; margin-top: 8px; background: #ff0000; color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 6px; }
+</style>

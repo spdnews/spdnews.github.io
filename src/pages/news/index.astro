@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getCollection } from 'astro:content';
+const news = (await getCollection('news', (e) => !e.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const cats = ['전체', '국내', '국제', '대회', '인터뷰', '기록', '칼럼'];
+---
+<Base title="뉴스">
+  <div class="wrap">
+    <h1 class="page-title">뉴스</h1>
+    <p class="page-sub">현장에서 전하는 대한민국 육상 소식</p>
+    <div class="chips" id="cats">
+      {cats.map((c, i) => <button class={`chip ${i === 0 ? 'on' : ''}`} data-cat={c}>{c}</button>)}
+    </div>
+    <div class="grid g3" id="list">
+      {news.map((e) => <div data-cat={e.data.category}><NewsCard entry={e} /></div>)}
+    </div>
+  </div>
+</Base>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('#cats .chip');
+  const apply = (cat: string) => {
+    btns.forEach((x) => x.classList.toggle('on', x.dataset.cat === cat));
+    document.querySelectorAll<HTMLElement>('#list > div').forEach((el) => {
+      el.style.display = cat === '전체' || el.dataset.cat === cat ? '' : 'none';
+    });
+  };
+  btns.forEach((b) => b.addEventListener('click', () => { apply(b.dataset.cat!); history.replaceState(null, '', '#' + b.dataset.cat); }));
+  const h = decodeURIComponent(location.hash.slice(1)); if (h) apply(h);
+</script>

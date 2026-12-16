@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import VideoCard from '../components/VideoCard.astro';
+import NoVideos from '../components/NoVideos.astro';
+import { videos } from '../lib/util';
+import site from '../data/site.json';
+const long = videos.filter((v) => !v.isShort);
+const shorts = videos.filter((v) => v.isShort);
+---
+<Base title="영상">
+  <div class="wrap">
+    <h1 class="page-title">SPD 영상</h1>
+    <p class="page-sub">유튜브 채널의 최신 영상이 자동으로 업데이트됩니다. <a href={site.youtubeUrl} target="_blank" rel="noopener" style="color:var(--accent)">채널 전체 보기 →</a></p>
+    {videos.length === 0 ? <NoVideos /> : (
+      <>
+        {long.length > 0 && <div class="grid g3">{long.map((v) => <VideoCard video={v} />)}</div>}
+        {shorts.length > 0 && (
+          <section class="sec" id="shorts">
+            <div class="sec-head"><h2>쇼츠</h2></div>
+            <div class="grid g4">{shorts.map((v) => <VideoCard video={v} />)}</div>
+          </section>
+        )}
+      </>
+    )}
+  </div>
+</Base>

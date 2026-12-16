@@ -1,0 +1,16 @@
+{
+  "note": "※ 아래는 화면 확인용 예시 데이터입니다. 실제 기록으로 교체해 주세요. (관리자 화면 > 기록 데이터)",
+  "updated": "2026-12-17",
+  "records": [
+    { "event": "100m", "gender": "남자", "rank": 1, "athlete": "예시선수A", "team": "OO시청", "mark": "10.21", "wind": "+1.2", "competition": "예시 전국선수권", "date": "2026-06-10", "tag": "시즌최고" },
+    { "event": "100m", "gender": "남자", "rank": 2, "athlete": "예시선수B", "team": "OO군청", "mark": "10.28", "wind": "+0.8", "competition": "예시 종별선수권", "date": "2026-05-22", "tag": "" },
+    { "event": "100m", "gender": "남자", "rank": 3, "athlete": "예시선수C", "team": "OO대학교", "mark": "10.33", "wind": "-0.3", "competition": "예시 전국체전", "date": "2026-10-15", "tag": "" },
+    { "event": "100m", "gender": "여자", "rank": 1, "athlete": "예시선수D", "team": "OO시청", "mark": "11.58", "wind": "+0.5", "competition": "예시 전국선수권", "date": "2026-06-10", "tag": "시즌최고" },
+    { "event": "100m", "gender": "여자", "rank": 2, "athlete": "예시선수E", "team": "OO도청", "mark": "11.71", "wind": "+1.1", "competition": "예시 종별선수권", "date": "2026-05-22", "tag": "" },
+    { "event": "높이뛰기", "gender": "남자", "rank": 1, "athlete": "예시선수F", "team": "OO시청", "mark": "2.30", "wind": "", "competition": "예시 실내대회", "date": "2026-02-14", "tag": "시즌최고" },
+    { "event": "높이뛰기", "gender": "남자", "rank": 2, "athlete": "예시선수G", "team": "OO군청", "mark": "2.24", "wind": "", "competition": "예시 전국체전", "date": "2026-10-16", "tag": "" },
+    { "event": "마라톤", "gender": "남자", "rank": 1, "athlete": "예시선수H", "team": "OO시청", "mark": "2:07:45", "wind": "", "competition": "예시 국제마라톤", "date": "2026-03-15", "tag": "시즌최고" },
+    { "event": "마라톤", "gender": "여자", "rank": 1, "athlete": "예시선수I", "team": "OO시청", "mark": "2:26:10", "wind": "", "competition": "예시 국제마라톤", "date": "2026-03-15", "tag": "시즌최고" },
+    { "event": "창던지기", "gender": "남자", "rank": 1, "athlete": "예시선수J", "team": "OO대학교", "mark": "82.10", "wind": "", "competition": "예시 전국선수권", "date": "2026-06-11", "tag": "시즌최고" }
+  ]
+}

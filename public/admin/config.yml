@@ -1,0 +1,96 @@
+# ===== 스피디 SPD 관리자 화면 설정 =====
+# 아래 repo 값을 본인 GitHub 저장소로 바꿔주세요. (예: spd4685/spd4685.github.io)
+backend:
+  name: github
+  repo: withmccartny/withmccartny.github.io
+  branch: main
+  commit_messages:
+    create: '기사 작성: {{slug}}'
+    update: '기사 수정: {{slug}}'
+    delete: '기사 삭제: {{slug}}'
+
+locale: ko
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: news
+    label: 기사
+    label_singular: 기사
+    folder: src/content/news
+    create: true
+    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
+    sortable_fields: [date, title, category]
+    summary: '[{{category}}] {{title}} ({{date}})'
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: date, label: 입력 날짜, widget: datetime, date_format: 'YYYY-MM-DD', time_format: 'HH:mm', format: 'YYYY-MM-DDTHH:mm:ssZ' }
+      - name: category
+        label: 분류
+        widget: select
+        options: [국내, 국제, 대회, 인터뷰, 기록, 칼럼]
+        default: 국내
+      - { name: summary, label: 요약 (목록·검색에 표시), widget: text }
+      - { name: author, label: 작성자, widget: string, default: 스피디 SPD }
+      - { name: thumbnail, label: 대표 사진, widget: image, required: false, hint: '사진이 없고 유튜브 영상 ID가 있으면 영상 썸네일이 자동으로 쓰입니다.' }
+      - { name: youtube, label: 유튜브 영상 ID, widget: string, required: false, hint: '영상 주소 youtube.com/watch?v= 뒤의 11자리 (예: QkFOxVlXyeA). 넣으면 기사 위에 영상이 나옵니다.' }
+      - { name: featured, label: 메인 톱기사로 걸기, widget: boolean, default: false }
+      - { name: draft, label: 임시저장 (사이트에 안 보임), widget: boolean, default: false }
+      - { name: body, label: 본문, widget: markdown }
+
+  - name: data
+    label: 기록·일정·매체정보
+    files:
+      - name: records
+        label: 기록 데이터 (시즌 랭킹)
+        file: src/data/records.json
+        fields:
+          - { name: note, label: 상단 안내문 (비우면 안 보임), widget: string, required: false }
+          - { name: updated, label: 최종 업데이트 날짜, widget: string, hint: '예: 2026-12-17' }
+          - name: records
+            label: 기록 목록
+            widget: list
+            summary: '{{gender}} {{event}} {{rank}}위 {{athlete}} {{mark}}'
+            fields:
+              - { name: event, label: 종목, widget: string, hint: '예: 100m, 높이뛰기, 마라톤' }
+              - { name: gender, label: 성별, widget: select, options: [남자, 여자] }
+              - { name: rank, label: 순위, widget: number, value_type: int }
+              - { name: athlete, label: 선수, widget: string }
+              - { name: team, label: 소속, widget: string }
+              - { name: mark, label: 기록, widget: string, hint: '예: 10.21 / 2:07:45 / 8.05' }
+              - { name: wind, label: 풍속, widget: string, required: false }
+              - { name: competition, label: 대회, widget: string }
+              - { name: date, label: 날짜, widget: string, hint: '예: 2026-06-10' }
+              - { name: tag, label: 표시 (한국기록·시즌최고 등), widget: string, required: false }
+      - name: schedule
+        label: 대회 일정
+        file: src/data/schedule.json
+        fields:
+          - { name: note, label: 상단 안내문 (비우면 안 보임), widget: string, required: false }
+          - name: events
+            label: 대회 목록
+            widget: list
+            summary: '{{start}} {{name}}'
+            fields:
+              - { name: name, label: 대회명, widget: string }
+              - { name: start, label: 시작일, widget: string, hint: '예: 2027-05-20' }
+              - { name: end, label: 종료일, widget: string, hint: '하루짜리 대회면 시작일과 같게' }
+              - { name: place, label: 장소, widget: string }
+              - { name: level, label: 구분, widget: select, options: [국내, 국제] }
+      - name: site
+        label: 매체 정보 (하단 표기)
+        file: src/data/site.json
+        fields:
+          - { name: name, label: 제호, widget: string }
+          - { name: nameEn, label: 영문 제호, widget: string }
+          - { name: tagline, label: 슬로건, widget: string }
+          - { name: description, label: 매체 설명, widget: string }
+          - { name: youtubeChannelId, label: 유튜브 채널 ID, widget: string }
+          - { name: youtubeUrl, label: 유튜브 채널 주소, widget: string }
+          - { name: email, label: 제보 이메일, widget: string }
+          - { name: publisher, label: 발행인, widget: string }
+          - { name: editor, label: 편집인, widget: string }
+          - { name: youthOfficer, label: 청소년보호책임자, widget: string }
+          - { name: registrationNo, label: 인터넷신문 등록번호, widget: string }
+          - { name: registrationDate, label: 등록일, widget: string }
+          - { name: address, label: 주소, widget: string }

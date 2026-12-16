@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import data from '../data/records.json';
+const events = [...new Set(data.records.map((r) => r.event))];
+const rows = [...data.records].sort((a, b) => a.event.localeCompare(b.event) || a.gender.localeCompare(b.gender) || a.rank - b.rank);
+---
+<Base title="기록" description="국내 육상 종목별 시즌 랭킹과 주요 기록">
+  <div class="wrap">
+    <h1 class="page-title">기록·랭킹</h1>
+    <p class="page-sub">종목별 시즌 랭킹 · 최종 업데이트 {data.updated}</p>
+    {data.note && <div class="notice">{data.note}</div>}
+
+    <div class="chips" id="gender">
+      {['전체', '남자', '여자'].map((g, i) => <button class={`chip ${i === 0 ? 'on' : ''}`} data-v={g}>{g}</button>)}
+    </div>
+    <div class="chips" id="event">
+      <button class="chip on" data-v="전체">전체 종목</button>
+      {events.map((e) => <button class="chip" data-v={e}>{e}</button>)}
+    </div>
+    <input id="q" class="search" placeholder="선수·소속 검색" />
+
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>순위</th><th>종목</th><th>성별</th><th>선수</th><th>소속</th><th>기록</th><th>풍속</th><th>대회</th><th>날짜</th></tr></thead>
+        <tbody id="rows">
+          {rows.map((r) => (
+            <tr data-g={r.gender} data-e={r.event} data-s={`${r.athlete} ${r.team}`}>
+              <td class="rank">{r.rank}</td><td>{r.event}</td><td>{r.gender}</td>
+              <td><b>{r.athlete}</b> {r.tag && <span class="badge alt"><span>{r.tag}</span></span>}</td>
+              <td>{r.team}</td><td class="mark">{r.mark}</td><td>{r.wind}</td>
+              <td>{r.competition}</td><td class="meta">{r.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta" style="margin-top:20px">기록 출처: 대한육상연맹 공식 기록 및 자체 취재. 기록 정정 요청은 매체소개 페이지의 연락처로 보내주세요.</p>
+  </div>
+</Base>
+<style>
+  .search { background: var(--bg-2); border: 1px solid var(--line); color: var(--text); padding: 10px 14px;
+    border-radius: 8px; font-size: 15px; width: 260px; margin-bottom: 16px; font-family: inherit; }
+</style>
+<script>
+  const st = { g: '전체', e: '전체', q: '' };
+  const run = () => document.querySelectorAll<HTMLElement>('#rows tr').forEach((tr) => {
+    const ok = (st.g === '전체' || tr.dataset.g === st.g) && (st.e === '전체' || tr.dataset.e === st.e)
+      && (!st.q || tr.dataset.s!.includes(st.q));
+    tr.style.display = ok ? '' : 'none';
+  });
+  for (const [id, key] of [['gender', 'g'], ['event', 'e']] as const) {
+    const bs = document.querySelectorAll<HTMLButtonElement>(`#${id} .chip`);
+    bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((x) => x.classList.toggle('on', x === b)); st[key] = b.dataset.v!; run(); }));
+  }
+  document.getElementById('q')!.addEventListener('input', (e) => { st.q = (e.target as HTMLInputElement).value.trim(); run(); });
+</script>

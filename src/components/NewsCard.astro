@@ -1,0 +1,15 @@
+---
+import { u, fmtDate, coverOf } from '../lib/util';
+interface Props { entry: any; showSummary?: boolean }
+const { entry, showSummary = true } = Astro.props;
+const cover = coverOf(entry.data);
+---
+<a class="card" href={u(`news/${entry.id}`)}>
+  <div class={`thumb ${cover ? '' : 'noimg'}`}>
+    {cover && <img src={cover} alt="" loading="lazy" />}
+    {entry.data.youtube && <span class="play"></span>}
+  </div>
+  <h3><span class="badge"><span>{entry.data.category}</span></span> {entry.data.title}</h3>
+  {showSummary && <p>{entry.data.summary}</p>}
+  <div class="meta">{fmtDate(entry.data.date)} · {entry.data.author}</div>
+</a>
