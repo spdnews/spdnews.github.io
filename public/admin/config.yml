@@ -83,7 +83,8 @@ collections:
         fields:
           - { name: name, label: 제호, widget: string }
           - { name: nameEn, label: 영문 제호, widget: string }
-          - { name: tagline, label: 슬로건, widget: string }
+          - { name: tagline, label: 한 줄 소개, widget: string }
+          - { name: slogan, label: 슬로건 (초록 배지), widget: string }
           - { name: description, label: 매체 설명, widget: string }
           - { name: youtubeChannelId, label: 유튜브 채널 ID, widget: string }
           - { name: youtubeUrl, label: 유튜브 채널 주소, widget: string }
