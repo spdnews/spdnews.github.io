@@ -12,9 +12,12 @@ export const u = (path = '') => {
 export const ytThumb = (id: string, q: 'hq' | 'maxres' | 'mq' = 'hq') =>
   `https://i.ytimg.com/vi/${id}/${q === 'maxres' ? 'maxresdefault' : q === 'mq' ? 'mqdefault' : 'hqdefault'}.jpg`;
 
+/** 날짜를 한국 시간 기준 YYYY.MM.DD 로 표시 */
 export const fmtDate = (d: Date | string) => {
   const x = typeof d === 'string' ? new Date(d) : d;
-  return `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, '0')}.${String(x.getDate()).padStart(2, '0')}`;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(x).map((t) => [t.type, t.value]));
+  return `${p.year}.${p.month}.${p.day}`;
 };
 
 /** 기사 대표 이미지: 직접 올린 사진 > 유튜브 썸네일 > 없음 */
