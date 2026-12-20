@@ -158,6 +158,9 @@ const isOn = (h: string) => path.replace(/\/$/, '').endsWith('/' + h) || path.in
       <p class="ft-copy">© {new Date().getFullYear()} {site.name}. 이 사이트의 기사·사진·영상은 저작권법의 보호를 받습니다. 무단 전재 및 재배포를 금합니다.</p>
     </div>
   </footer>
+  <!-- 네이버 애널리틱스 (방문 통계) -->
+  {site.naverAnalyticsId && <script is:inline src="https://wcs.pstatic.net/wcslog.js"></script>}
+  {site.naverAnalyticsId && <script is:inline set:html={`if(!wcs_add) var wcs_add = {};\nwcs_add["wa"] = "${site.naverAnalyticsId}";\nif(window.wcs) {\n  wcs_do();\n}`} />}
 </body>
 </html>
 
