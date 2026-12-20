@@ -63,6 +63,9 @@ const isOn = (h: string) => path.replace(/\/$/, '').endsWith('/' + h) || path.in
 <!doctype html>
 <html lang="ko">
 <head>
+  <!-- Google 애널리틱스 (방문 통계) -->
+  {site.gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaId}`}></script>}
+  {site.gaId && <script is:inline set:html={`window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${site.gaId}');`} />}
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
